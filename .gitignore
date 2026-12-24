@@ -1,0 +1,7 @@
+tokens*.json
+config.json
+cookies*.txt
+published.db
+*.db
+demo_video.mp4
+__pycache__/
