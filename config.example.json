@@ -1,0 +1,19 @@
+{
+  "tiktok": {
+    "client_key": "YOUR_CLIENT_KEY",
+    "client_secret": "YOUR_CLIENT_SECRET",
+    "redirect_uri": "https://your-redirect-url/",
+    "privacy_level": "SELF_ONLY"
+  },
+  "source": {
+    "type": "yandex_disk",
+    "folder": "Для заливки тт",
+    "meta_file": "meta.json"
+  },
+  "limits": {
+    "max_posts_per_run": 1,
+    "requests_per_minute": 6,
+    "max_posts_per_day": 15
+  },
+  "dedup_db": "published.db"
+}
