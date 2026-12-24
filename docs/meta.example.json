@@ -1,0 +1,6 @@
+{
+  "file": "example_short.mp4",
+  "title": "Example short title (max ~90 chars)",
+  "description": "Short description of the video. Line breaks allowed.",
+  "hashtags": ["#gaming", "#shorts", "#gameplay"]
+}
