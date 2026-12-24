@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shorts Autopost for TikTok — open-source batch publisher</title>
+<meta name="description" content="Open-source desktop tool that auto-publishes your own original short videos to your TikTok account via the official Content Posting API (Direct Post).">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#0f1115; color:#e8eaf0; line-height:1.6; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 48px 24px; }
+  h1 { font-size: 2rem; margin: 0 0 8px; }
+  .tag { color:#9aa3b2; margin:0 0 28px; }
+  .badge { display:inline-block; background:#1c2a1f; color:#7ed99a; border:1px solid #2c4a34; border-radius:999px; padding:2px 12px; font-size:.85rem; margin-right:8px; }
+  section { background:#151922; border:1px solid #232a36; border-radius:12px; padding:24px; margin-bottom:20px; }
+  h2 { font-size:1.15rem; margin-top:0; }
+  ul { margin: 8px 0 0; padding-left: 20px; }
+  code, pre { background:#0b0e13; border:1px solid #232a36; border-radius:8px; }
+  code { padding: 2px 6px; }
+  pre { padding: 14px; overflow-x:auto; }
+  a { color:#7db4ff; }
+  .cta { display:inline-block; background:#2f6fed; color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:600; margin-top:8px; }
+  footer { color:#8b93a2; font-size:.85rem; padding:24px 0 40px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Shorts Autopost for TikTok</h1>
+  <p class="tag">
+    <span class="badge">open source</span><span class="badge">official Content Posting API</span><span class="badge">MIT</span>
+  </p>
+  <p class="tag">A desktop tool that auto-publishes your <b>own original short videos</b> to <b>your own TikTok account</b> — in batches, on a schedule, without transferring files to your phone.</p>
+
+  <section>
+    <h2>What it does</h2>
+    <ul>
+      <li>Picks up new shorts from a local folder or cloud storage with a small metadata file (title, description, hashtags)</li>
+      <li>Uploads each video via the official <b>Direct Post</b> API to <b>your</b> account</li>
+      <li>Dedup database — every video is posted exactly once</li>
+      <li>Configurable rate limits and daily caps</li>
+      <li>Default privacy <b>SELF_ONLY</b> — you stay in full control of what becomes public</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Bring your own credentials</h2>
+    <p>The tool does not share keys or accounts. You create your own TikTok developer app, paste your own <code>client_key</code>/<code>client_secret</code> into the config, and authorize your own account via OAuth. Credentials stay on your machine.</p>
+  </section>
+
+  <section>
+    <h2>Quick start</h2>
+    <pre><code>pip install requests
+# register your own app at developers.tiktok.com (Content Posting API)
+cp config.example.json config.json   # fill in your credentials
+python tt_oauth_file.py              # one-time OAuth
+python shorts_autopost.py            # publish pending shorts</code></pre>
+    <a class="cta" href="https://github.com/vrplush80-oss/tiktok-shorts-autopost">View source on GitHub →</a>
+  </section>
+
+  <section>
+    <h2>Terms</h2>
+    <p>For publishing content you own, through the official API. Follow TikTok's Community Guidelines and Developer Policy. Keys and tokens are stored locally — never share <code>config.json</code> or <code>tokens.json</code>.</p>
+  </section>
+
+  <footer>MIT licensed · source code and documentation are publicly available</footer>
+</div>
+</body>
+</html>
