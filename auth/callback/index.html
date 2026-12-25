@@ -1,1 +1,58 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shorts Autopost — OAuth callback</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#0f1115; color:#e8eaf0; line-height:1.6; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 24px; }
+  h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  section { background:#151922; border:1px solid #232a36; border-radius:12px; padding:24px; margin-bottom:20px; }
+  h2 { font-size:1.1rem; margin-top:0; }
+  code, pre { background:#0b0e13; border:1px solid #232a36; border-radius:8px; }
+  code { padding: 2px 6px; word-break: break-all; }
+  pre { padding: 14px; overflow-x:auto; }
+  .ok { color:#7ed99a; }
+  .err { color:#e8a0a0; }
+  .hint { color:#9aa3b2; }
+  button { background:#2f6fed; color:#fff; border:0; border-radius:8px; padding:8px 16px; font-weight:600; cursor:pointer; margin-top:10px; }
+  a { color:#7db4ff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Shorts Autopost — OAuth callback</h1>
+  <div id="content"></div>
+  <p class="hint"><a href="/">← Back to the project page</a></p>
+</div>
+<script>
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var code = params.get("code");
+    var error = params.get("error");
+    var el = document.getElementById("content");
+    if (code) {
+      el.innerHTML =
+        '<section><h2 class="ok">Authorization received</h2>' +
+        '<p>Copy the full address from the browser address bar (it starts with <code>https://shortsautopost.ru/auth/callback/?code=...</code>) and paste it into the script running in your terminal:</p>' +
+        '<pre>' + window.location.href.replace(/</g, "&lt;") + '</pre>' +
+        '<p class="hint">The authorization code is valid for about 10 minutes and can be exchanged only once.</p></section>';
+    } else if (error) {
+      el.innerHTML =
+        '<section><h2 class="err">Authorization was not completed</h2>' +
+        '<p>TikTok returned: <code>' + (error + (params.get("error_description") ? ": " + params.get("error_description") : "")).replace(/</g, "&lt;") + '</code></p>' +
+        '<p class="hint">Check the scopes and redirect URI in your TikTok developer app settings, then start the OAuth flow again from <code>tiktok_oauth.py</code>.</p></section>';
+    } else {
+      el.innerHTML =
+        '<section><h2>No authorization code here</h2>' +
+        '<p>This page receives TikTok OAuth redirects. If you are publishing videos with <b>Shorts Autopost</b>, start the flow from the script:</p>' +
+        '<pre>python tiktok_oauth.py</pre>' +
+        '<p class="hint">After you press Authorize, TikTok will send you back to this page with the code in the address bar.</p></section>';
+    }
+  })();
+</script>
+</body>
+</html>
