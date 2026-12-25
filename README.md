@@ -18,7 +18,7 @@ pip install requests
 Create your own TikTok developer app: https://developers.tiktok.com → Products → Content Posting API (sandbox is fine to start).
 Copy config.example.json to config.json and fill in your credentials and OAuth redirect URL.
 Run OAuth once:
-python tt_oauth_file.py
+python tiktok_oauth.py
 Run the bot:
 python shorts_autopost.py
 Every run downloads pending videos, uploads them one by one, marks them in published.db and skips already-posted files on the next run.
