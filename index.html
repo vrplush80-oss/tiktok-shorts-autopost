@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shorts Autopost for TikTok — open-source batch publisher</title>
+<title>Shorts Autopost — batch publisher for TikTok</title>
 <meta name="description" content="Open-source desktop tool that auto-publishes your own original short videos to your TikTok account via the official Content Posting API (Direct Post).">
 <style>
   :root { color-scheme: dark; }
@@ -13,6 +13,7 @@
   h1 { font-size: 2rem; margin: 0 0 8px; }
   .tag { color:#9aa3b2; margin:0 0 28px; }
   .badge { display:inline-block; background:#1c2a1f; color:#7ed99a; border:1px solid #2c4a34; border-radius:999px; padding:2px 12px; font-size:.85rem; margin-right:8px; }
+  .appname { color:#9aa3b2; margin:-18px 0 28px; font-size:.95rem; }
   section { background:#151922; border:1px solid #232a36; border-radius:12px; padding:24px; margin-bottom:20px; }
   h2 { font-size:1.15rem; margin-top:0; }
   ul { margin: 8px 0 0; padding-left: 20px; }
@@ -26,10 +27,11 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Shorts Autopost for TikTok</h1>
+  <h1>Shorts Autopost</h1>
   <p class="tag">
     <span class="badge">open source</span><span class="badge">official Content Posting API</span><span class="badge">MIT</span>
   </p>
+  <p class="appname">TikTok developer app: <b>Shorts Autopost</b> · official website: <b>shortsautopost.ru</b></p>
   <p class="tag">A desktop tool that auto-publishes your <b>own original short videos</b> to <b>your own TikTok account</b> — in batches, on a schedule, without transferring files to your phone.</p>
 
   <section>
@@ -46,6 +48,7 @@
   <section>
     <h2>Bring your own credentials</h2>
     <p>The tool does not share keys or accounts. You create your own TikTok developer app, paste your own <code>client_key</code>/<code>client_secret</code> into the config, and authorize your own account via OAuth. Credentials stay on your machine.</p>
+    <p>Use this redirect URI in your TikTok app settings: <code>https://shortsautopost.ru/auth/callback/</code></p>
   </section>
 
   <section>
@@ -53,7 +56,7 @@
     <pre><code>pip install requests
 # register your own app at developers.tiktok.com (Content Posting API)
 cp config.example.json config.json   # fill in your credentials
-python tt_oauth_file.py              # one-time OAuth
+python tiktok_oauth.py               # one-time OAuth
 python shorts_autopost.py            # publish pending shorts</code></pre>
     <a class="cta" href="https://github.com/vrplush80-oss/tiktok-shorts-autopost">View source on GitHub →</a>
   </section>

@@ -1,33 +1,36 @@
 # -*- coding: utf-8 -*-
 """
-tiktok_oauth.py — помощник для получения токенов TikTok (OAuth 2.0).
+tiktok_oauth.py — one-time OAuth helper for TikTok tokens.
 
-Как пользоваться (один раз, после создания приложения в developers.tiktok.com):
+How to use (once, after registering your app at developers.tiktok.com):
 
-1. Положи рядом с disk_tiktok_bot.py, поставь:  pip install requests
-2. Запусти:  python tiktok_oauth.py
-3. Ответь на вопросы (client_key, client_secret, redirect_uri — из настроек
-   приложения в TikTok for Developers).
-4. Скрипт построит ссылку авторизации и откроет её в браузере.
-   На странице: войти в свой аккаунт TikTok и нажать «Authorize».
-5. TikTok перебросит на redirect_uri, в адресной строке будет примерно:
-       https://твой-redirect/?code=AWF7...&state=...
-   Скопируй ПОЛНЫЙ адрес из адресной строки и вставь в скрипт.
-6. Скрипт обменяет код на токены и запишет tokens.json рядом с собой —
-   готово для disk_tiktok_bot.py.
+1. Put this file next to shorts_autopost.py, install requests:  pip install requests
+2. Run:  python tiktok_oauth.py
+3. Enter your client_key, client_secret and redirect URI (exactly as configured
+   in the Login Kit section of your app on developers.tiktok.com).
+4. The script opens the authorization page in your browser.
+   Sign in to your TikTok account and press "Authorize".
+5. TikTok redirects you back to the redirect URI, and the address bar shows:
 
-Важно:
-- Код авторизации живёт ~10 минут и обменивается один раз.
-- access_token живёт 24 часа, refresh_token — 365 дней.
-- Обмен выполняет только скрипт: client_secret в браузер не показывается.
-- Если в приложении нет Content Posting API или скоупов video.upload /
-  video.publish — TikTok вернёт ошибку invalid_scope: добавь их в настройках
-  приложения и запусти скрипт заново.
+       https://your-redirect-uri/?code=AWF7...&state=...
+
+   Copy the FULL address from the browser address bar and paste it into the script.
+6. The script exchanges the code for tokens and writes tokens.json next to itself —
+   ready for shorts_autopost.py.
+
+Important:
+- The authorization code lives for about 10 minutes and can be exchanged only once.
+- access_token lives 24 hours, refresh_token — 365 days.
+- The exchange is performed by the script only: client_secret never leaves your machine.
+- If your app does not have the Content Posting API or the video.upload /
+  video.publish scopes, TikTok returns invalid_scope: add them in the app settings
+  and run the script again.
 """
 
 import json
 import os
 import secrets
+import time
 import urllib.parse
 import webbrowser
 
@@ -39,6 +42,7 @@ TOKENS_PATH = os.path.join(BASE_DIR, "tokens.json")
 AUTH_URL = "https://www.tiktok.com/v2/auth/authorize/"
 TOKEN_URL = "https://open.tiktokapis.com/v2/oauth/token/"
 SCOPES = "user.info.basic,video.upload,video.publish"
+DEFAULT_REDIRECT = "https://shortsautopost.ru/auth/callback/"
 
 
 def ask(prompt: str, default: str = "") -> str:
@@ -48,14 +52,12 @@ def ask(prompt: str, default: str = "") -> str:
 
 def main() -> None:
     print("=" * 60)
-    print("Получение токенов TikTok для disk_tiktok_bot.py")
+    print("TikTok tokens for shorts_autopost.py")
     print("=" * 60)
 
     client_key = ask("Client key")
     client_secret = ask("Client secret")
-    redirect_uri = ask(
-        "Redirect URI (ровно как в настройках Login Kit)",
-    )
+    redirect_uri = ask("Redirect URI (exactly as in Login Kit settings)", DEFAULT_REDIRECT)
 
     state = secrets.token_hex(16)
     auth = AUTH_URL + "?" + urllib.parse.urlencode({
@@ -66,29 +68,29 @@ def main() -> None:
         "state": state,
     })
 
-    print("\n1) Открываю страницу авторизации в браузере:")
+    print("\n1) Opening the authorization page in the browser:")
     print(f"   {auth}")
     webbrowser.open(auth)
-    print("\n2) Войди в свой аккаунт TikTok и нажми «Authorize».")
-    print("3) После редиректа скопируй ПОЛНУЮ ссылку из адресной строки")
-    print("   браузера (она начинается с redirect_uri и содержит ?code=...).")
+    print("\n2) Sign in to your TikTok account and press \"Authorize\".")
+    print("3) After the redirect, copy the FULL address from the browser")
+    print("   address bar (it starts with the redirect URI and contains ?code=...).")
 
-    callback_url = input("\nВставь ссылку обратного вызова: ").strip()
+    callback_url = input("\nPaste the callback URL: ").strip()
     parsed = urllib.parse.urlparse(callback_url)
     params = urllib.parse.parse_qs(parsed.query)
 
     code = (params.get("code") or [None])[0]
     if not code:
-        print(f"В ссылке нет параметра code. Параметры: {params}")
-        print("Если там есть error — TikTok отклонил авторизацию, "
-              "проверь скоупы и redirect_uri в настройках приложения.")
+        print(f"No code parameter in the URL. Parameters: {params}")
+        print("If there is an error parameter — TikTok rejected the authorization. "
+              "Check the scopes and redirect_uri in the app settings.")
         return
     if state != (params.get("state") or [None])[0]:
-        print("Параметр state не совпал — похоже, вставлена ссылка не от "
-              "этой сессии. Запусти скрипт заново.")
+        print("The state parameter did not match — the URL is probably from a "
+              "different session. Run the script again.")
         return
 
-    print("\nОбмениваю код на токены...")
+    print("\nExchanging the code for tokens...")
     resp = requests.post(
         TOKEN_URL,
         headers={"Content-Type": "application/x-www-form-urlencoded"},
@@ -105,16 +107,14 @@ def main() -> None:
     data = resp.json()
 
     if data.get("error") not in (None, "", "ok"):
-        print(f"TikTok вернул ошибку: {data}")
+        print(f"TikTok returned an error: {data}")
         return
 
     tokens = {
         "access_token": data["access_token"],
         "refresh_token": data["refresh_token"],
-        "expires_at": __import__("time").time()
-                      + int(data.get("expires_in", 86400)) - 120,
-        "refresh_expires_at": __import__("time").time()
-                              + int(data.get("refresh_expires_in", 0)),
+        "expires_at": time.time() + int(data.get("expires_in", 86400)) - 120,
+        "refresh_expires_at": time.time() + int(data.get("refresh_expires_in", 0)),
         "scope": data.get("scope", SCOPES),
         "client_key": client_key,
         "client_secret": client_secret,
@@ -123,10 +123,10 @@ def main() -> None:
     with open(TOKENS_PATH, "w", encoding="utf-8") as f:
         json.dump(tokens, f, ensure_ascii=False, indent=2)
 
-    print(f"\nГотово! tokens.json записан: {TOKENS_PATH}")
-    print("access_token живёт 24 часа — disk_tiktok_bot.py сам обновит его")
-    print("через refresh_token. Можно запускать бота:")
-    print("  python disk_tiktok_bot.py")
+    print(f"\nDone! tokens.json written: {TOKENS_PATH}")
+    print("access_token lives 24 hours — shorts_autopost.py refreshes it")
+    print("automatically via refresh_token. You can run the bot:")
+    print("  python shorts_autopost.py")
 
 
 if __name__ == "__main__":
